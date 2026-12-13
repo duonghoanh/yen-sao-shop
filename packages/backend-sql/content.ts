@@ -78,29 +78,6 @@ export function createActivity(ctx: SqlContext): ActivityBackend {
   };
 }
 
-export function createSettings({ db, storage }: SqlContext): SettingsBackend {
-  async function find(key: string) {
-    return db
-      .selectFrom("site_settings")
-      .select(["id", "key", "value", "updated_at"])
-      .where("key", "=", key)
-      .executeTakeFirst();
-  }
-
-  return {
-    async list() {
-      const rows = await db.selectFrom("site_settings").select(["key", "value", "updated_at"]).execute();
-      return rows.map((row) => ({
-        key: row.key,
-        value: json<unknown>(row.value, null),
-        updated_at: iso(row.updated_at),
-      }));
-    },
-
-    async get(key) {
-      const row = await find(key);
-      return row ? { key: row.key, value: json<unknown>(row.value, null), updated_at: iso(row.updated_at) } : null;
-    },
 export function createSettings({ db, dialect, storage }: SqlContext): SettingsBackend {
   function readValue(value: unknown) {
     // Postgres has already decoded JSONB, including plain JSON strings.
@@ -159,37 +136,6 @@ export function createSettings({ db, dialect, storage }: SqlContext): SettingsBa
       if (!existing) return undefined;
       await db.deleteFrom("site_settings").where("id", "=", existing.id).execute();
       return readValue(existing.value);
-    },
-
-
-    async save(row) {
-      const existing = await find(row.key);
-      if (existing) {
-        await db
-          .updateTable("site_settings")
-          .set({
-            category: row.category,
-            value: row.value,
-            is_public: row.is_public,
-            updated_by: row.updated_by,
-            updated_at: nowIso(),
-          })
-          .where("id", "=", existing.id)
-          .execute();
-      } else {
-        await db
-          .insertInto("site_settings")
-          .values({ id: newId(), ...row })
-          .execute();
-      }
-      return existing ? json<unknown>(existing.value, null) : null;
-    },
-
-    async remove(key) {
-      const existing = await find(key);
-      if (!existing) return undefined;
-      await db.deleteFrom("site_settings").where("id", "=", existing.id).execute();
-      return json<unknown>(existing.value, null);
     },
 
     // The store sends its own emails (or Supabase does with its own templates): nothing to sync.
