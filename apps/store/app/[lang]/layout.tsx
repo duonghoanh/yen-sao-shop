@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { CookieConsent } from "@/components/tracking/cookie-consent";
 import { TrackingScripts } from "@/components/tracking/tracking-scripts";
+import { SupabasePasswordLink } from "@/components/supabase-password-link";
 import { THEME_FONT_CLASSES } from "@/lib/theme-fonts";
 import { Toaster } from "@repo/ui/components/ui/sonner";
 import { LOCALES } from "@repo/core/i18nConfig";
@@ -62,6 +63,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
               {children}
               <CartHydrator />
               <WishlistSync />
+              <SupabasePasswordLink lang={lang} />
               <TrackingScripts tracking={tracking} />
               <CookieConsent lang={lang} dictionary={dictionary.cookie_consent} />
               <Toaster richColors position="top-center" />
