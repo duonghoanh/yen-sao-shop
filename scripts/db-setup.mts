@@ -11,6 +11,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Kysely, PostgresDialect, SqliteDialect, sql } from "kysely";
 import pg from "pg";
 
+import { getPostgresPoolOptions } from "../packages/backend-supabase/config.ts";
 import { migrate } from "../packages/backend-sql/migrations.ts";
 import { sqlitePath } from "../packages/backend-sqlite/config.ts";
 import { openSqlite } from "../packages/backend-sqlite/driver.ts";
@@ -29,7 +30,7 @@ async function setupSupabase() {
   }
 
   const db = new Kysely<unknown>({
-    dialect: new PostgresDialect({ pool: new pg.Pool({ connectionString: connection_string, max: 1 }) }),
+    dialect: new PostgresDialect({ pool: new pg.Pool({ ...getPostgresPoolOptions(connection_string), max: 1 }) }),
   });
   try {
     const applied = await migrate(db, { dialect: "postgres", supabase: true });
